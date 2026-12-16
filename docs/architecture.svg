@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="803" height="1059" viewBox="0 0 803 1059" role="img" aria-labelledby="title description">
+  <title id="title">Proximal policy optimization in a gridworld · Architecture and data flow</title>
+  <desc id="description">GridWorld env → RolloutBuffer (obs, reward, done). Policy MLP → GridWorld env (sample action, log-prob). Value MLP → RolloutBuffer (V(s), V(s')). RolloutBuffer → GAE advantages + returns. GAE advantages + returns → Clipped surrogate update + entropy bonus + KL early stop. Clipped surrogate update + entropy bonus + KL early stop → Policy MLP (new weights). GAE advantages + returns → Value MSE update. Value MSE update → Value MLP (new weights). Clipped surrogate update + entropy bonus + KL early stop → Diagnostics: approx KL, clip %, entropy, explained variance.</desc>
+  <style>
+    svg{--bg:#f8fafc;--outline:#c8d7e6;--surface:#fff;--ink:#102947;--soft:#38516c;--border:#a4b9cf;--inverted:#fff;--slate:#526e8a;--cluster:#eef3f9;--tile:#fff}
+    .blue{color:#255cbd}.green{color:#007569}.violet{color:#6747b3}.amber{color:#aa4d11}.red{color:#af3947}.ink{color:var(--ink)}.gray{color:var(--slate)}
+    .page{fill:var(--bg);stroke:var(--outline);stroke-width:1.8}.panel{fill:var(--cluster);stroke:var(--border);stroke-width:1.5;stroke-dasharray:6 5}
+    .node{fill:var(--surface);stroke:currentColor;stroke-opacity:.62;stroke-width:1.8}
+    text{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;text-anchor:middle;font-size:18px;font-weight:600;fill:var(--ink)}
+    .sub{font-size:17px;font-weight:400;fill:var(--soft)}.head{font-size:17px;fill:var(--soft)}.badge{font-size:16px;fill:currentColor}
+    .edge,.glyph{stroke:currentColor;stroke-width:2.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .dash{stroke-dasharray:7 6}.edge-bg{stroke:var(--bg);stroke-width:6;fill:none}.arrow{fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}
+    .well{fill:currentColor;fill-opacity:.10}.pill{fill:var(--tile);stroke:currentColor;stroke-opacity:.36;stroke-width:1.2}
+    .ink .node{fill:var(--ink);stroke:var(--ink)}.ink text{fill:var(--inverted)}.ink use{color:var(--inverted)}.ink .well{fill:var(--inverted);fill-opacity:.15}
+    @media(prefers-color-scheme:dark){
+      svg{--bg:#0e1928;--outline:#344862;--surface:#1a2b41;--ink:#e2efff;--soft:#c4d4e9;--border:#526b88;--inverted:#10213a;--slate:#a3bad2;--cluster:#132235;--tile:#14243a}
+      .blue{color:#94baff}.green{color:#64dfc6}.violet{color:#c4adff}.amber{color:#ffbc7f}.red{color:#ff9eac}
+    }
+  </style>
+  <defs>
+    <g id="i-check" class="glyph"><circle cx="24" cy="24" r="20"/><path d="m14 24 7 7 14-15"/></g>
+    <g id="i-chip" class="glyph"><rect x="9" y="9" width="30" height="30" rx="5"/><path d="M17 17h14v14H17ZM17 3v6m14-6v6m-14 30v6m14-6v6M3 17h6m-6 14h6m30-14h6m-6 14h6"/></g>
+    <g id="i-loop" class="glyph"><path d="M5 20a19 19 0 0 1 35-7l2 4m0-12v12H30m13 11a19 19 0 0 1-35 7l-2-4m0 12V31h12"/></g>
+    <g id="i-scale" class="glyph"><path d="M24 5v36m-10 1h20M6 12h36M10 12 2 29q8 10 16 0Zm28 0-8 17q8 10 16 0ZM2 29h16m12 0h16"/></g>
+    <g id="i-shield" class="glyph"><path d="M24 3 6 10v10q0 15 18 25 18-10 18-25V10zM15 23l6 6 12-13"/></g>
+    <g id="i-target" class="glyph"><circle cx="24" cy="24" r="20"/><circle cx="24" cy="24" r="12"/><circle cx="24" cy="24" r="4" fill="currentColor"/></g>
+  </defs>
+  <rect x="1" y="1" width="801" height="1057" rx="22" class="page"/>
+  <g transform="translate(26 26)">
+    <rect class="panel" x="8" y="8.01" width="267" height="867.99" rx="17"/>
+    <g class="gray"><path d="M135.66,138.3 C139.74,158.72 145.03,185.18 149.55,207.74" class="edge-bg"/><path d="M135.66,138.3 C139.74,158.72 145.03,185.18 149.55,207.74" class="edge"/><polygon class="arrow" points="153.05,206.89 151.54,217.69 145.98,208.3"/></g>
+    <g class="gray"><path d="M155.32,672.52 C143.23,642.77 125.2,598.09 110,559.01 84.86,494.39 69.08,480.91 55,413.01 43.88,359.42 50.33,344.72 49,290.01 48.26,259.79 40.07,250.88 49,222.01 57.16,195.63 73.54,169.89 89.36,149.31" class="edge-bg"/><path d="M155.32,672.52 C143.23,642.77 125.2,598.09 110,559.01 84.86,494.39 69.08,480.91 55,413.01 43.88,359.42 50.33,344.72 49,290.01 48.26,259.79 40.07,250.88 49,222.01 57.16,195.63 73.54,169.89 89.36,149.31" class="edge"/><polygon class="arrow" points="86.34,147.31 95.58,141.51 91.98,151.81"/></g>
+    <g class="gray"><path d="M110.48,787.56 C94.34,775.18 78.86,759.55 70,741 2.21,599.06 166.16,565.94 203,413.01 210.91,380.17 211.4,369.72 203,337.01 200,325.31 194.88,313.49 189.18,302.66" class="edge-bg"/><path d="M110.48,787.56 C94.34,775.18 78.86,759.55 70,741 2.21,599.06 166.16,565.94 203,413.01 210.91,380.17 211.4,369.72 203,337.01 200,325.31 194.88,313.49 189.18,302.66" class="edge"/><polygon class="arrow" points="186.16,304.63 184.24,293.89 192.44,301.09"/></g>
+    <g class="gray"><path d="M255.38,285.23 C278.89,293.23 303.68,302.62 326,313.01 336.47,317.88 347.21,323.59 357.6,329.53" class="edge-bg"/><path d="M255.38,285.23 C278.89,293.23 303.68,302.62 326,313.01 336.47,317.88 347.21,323.59 357.6,329.53" class="edge"/><polygon class="arrow" points="359.13,326.25 366.19,334.58 355.48,332.47"/></g>
+    <g class="gray"><path d="M475.49,413.27 C491.17,425.07 508.89,438.41 525.98,451.28" class="edge-bg"/><path d="M475.49,413.27 C491.17,425.07 508.89,438.41 525.98,451.28" class="edge"/><polygon class="arrow" points="527.9,448.21 533.96,457.28 523.56,453.97"/></g>
+    <g class="gray"><path d="M589.71,559.17 C579.19,590.35 560.73,628.81 530,650.01 492.81,675.66 372.61,665.85 328,673.01 308.76,676.09 288.31,679.92 268.71,683.86" class="edge-bg"/><path d="M589.71,559.17 C579.19,590.35 560.73,628.81 530,650.01 492.81,675.66 372.61,665.85 328,673.01 308.76,676.09 288.31,679.92 268.71,683.86" class="edge"/><polygon class="arrow" points="269.64,687.35 258.82,685.88 268.19,680.29"/></g>
+    <g class="gray"><path d="M423.81,413.35 C421.38,454.96 417.43,522.33 414.78,567.62" class="edge-bg"/><path d="M423.81,413.35 C421.38,454.96 417.43,522.33 414.78,567.62" class="edge"/><polygon class="arrow" points="418.38,567.78 414.18,577.85 411.18,567.35"/></g>
+    <g class="gray"><path d="M373.77,650.49 C344.91,675.63 304.23,710.78 268,741 252.98,753.53 236.51,766.96 221.39,779.17" class="edge-bg"/><path d="M373.77,650.49 C344.91,675.63 304.23,710.78 268,741 252.98,753.53 236.51,766.96 221.39,779.17" class="edge"/><polygon class="arrow" points="224.01,781.69 213.72,785.35 219.48,776.08"/></g>
+    <g class="gray"><path d="M673.83,559.5 C679.89,566.36 685.16,573.88 689,582.01 701.91,609.33 703.99,623.77 689,650.01 613.95,781.36 458.18,862.04 336.59,907.42" class="edge-bg"/><path d="M673.83,559.5 C679.89,566.36 685.16,573.88 689,582.01 701.91,609.33 703.99,623.77 689,650.01 613.95,781.36 458.18,862.04 336.59,907.42" class="edge"/><polygon class="arrow" points="338.05,910.72 327.14,910.88 335.57,903.95"/></g>
+    <rect fill="var(--cluster)" x="95.5" y="12.01" width="92" height="34" rx="8"/><text x="141.5" y="34.61" class="head">Rollout</text>
+    <g class="violet"><rect class="node" x="27.5" y="70.01" width="203" height="68" rx="14"/><circle class="well" cx="58.5" cy="104.01" r="20"/><use xlink:href="#i-target" transform="translate(45.3,90.81) scale(.55)"/><text x="150" y="110.01" class="main">GridWorld env</text></g>
+    <g class="violet"><rect class="node" x="63" y="222.01" width="192" height="68" rx="14"/><circle class="well" cx="94" cy="256.01" r="20"/><use xlink:href="#i-target" transform="translate(80.8,242.81) scale(.55)"/><text x="180" y="262.01" class="main">RolloutBuffer</text></g>
+    <g class="violet"><rect class="node" x="83.5" y="673" width="171" height="68" rx="14"/><circle class="well" cx="114.5" cy="707" r="20"/><use xlink:href="#i-shield" transform="translate(101.3,693.8) scale(.55)"/><text x="190" y="713" class="main">Policy MLP</text></g>
+    <g class="violet"><rect class="node" x="85" y="788" width="168" height="68" rx="14"/><circle class="well" cx="116" cy="822" r="20"/><use xlink:href="#i-chip" transform="translate(102.8,808.8) scale(.55)"/><text x="190" y="828" class="main">Value MLP</text></g>
+    <g class="green"><rect class="node" x="295.5" y="337.01" width="261" height="76" rx="14"/><circle class="well" cx="326.5" cy="375.01" r="20"/><use xlink:href="#i-scale" transform="translate(313.3,361.81) scale(.55)"/><text x="447" y="369.51" class="main">GAE</text><text x="447" y="392.51" class="sub">advantages + returns</text></g>
+    <g class="violet"><rect class="node" x="453" y="460.01" width="298" height="99" rx="14"/><circle class="well" cx="484" cy="509.51" r="20"/><use xlink:href="#i-shield" transform="translate(470.8,496.31) scale(.55)"/><text x="623" y="492.51" class="main">Clipped surrogate update</text><text x="623" y="515.51" class="sub">+ entropy bonus</text><text x="623" y="538.51" class="sub">+ KL early stop</text></g>
+    <g class="violet"><rect class="node" x="295" y="582.01" width="234" height="68" rx="14"/><circle class="well" cx="326" cy="616.01" r="20"/><use xlink:href="#i-loop" transform="translate(312.8,602.81) scale(.55)"/><text x="433" y="622.01" class="main">Value MSE update</text></g>
+    <g class="ink"><rect class="node" x="15" y="908" width="308" height="99" rx="14"/><circle class="well" cx="46" cy="957.5" r="20"/><use xlink:href="#i-check" transform="translate(32.8,944.3) scale(.55)"/><text x="190" y="940.5" class="main">Diagnostics:</text><text x="190" y="963.5" class="sub">approx KL, clip %, entropy,</text><text x="190" y="986.5" class="sub">explained variance</text></g>
+    <g class="gray"><rect class="pill" x="151.57" y="165.01" width="161" height="30" rx="10"/><text x="232.07" y="185.61" class="badge">obs, reward, done</text></g>
+    <g class="gray"><rect class="pill" x="59" y="349.51" width="134" height="51" rx="10"/><text x="126" y="370.11" class="badge">sample action,</text><text x="126" y="391.11" class="badge">log-prob</text></g>
+    <g class="gray"><rect class="pill" x="190.38" y="494.51" width="95" height="30" rx="10"/><text x="237.88" y="515.11" class="badge">V(s), V(s')</text></g>
+    <g class="gray"><rect class="pill" x="584.15" y="601.01" width="119" height="30" rx="10"/><text x="643.65" y="621.61" class="badge">new weights</text></g>
+    <g class="gray"><rect class="pill" x="350.7" y="692" width="119" height="30" rx="10"/><text x="410.2" y="712.6" class="badge">new weights</text></g>
+  </g>
+</svg>
