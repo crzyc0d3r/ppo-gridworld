@@ -1,6 +1,8 @@
-# ppo-gridworld
+# Proximal policy optimization in a gridworld
 
-Proximal Policy Optimization (PPO) implemented from scratch in pure numpy — no PyTorch, no gym, no GPU — trained on a small stochastic gridworld that runs in seconds on any laptop.
+Train a Proximal Policy Optimization (PPO) agent in a stochastic
+gridworld using NumPy. Follow its return, evaluation success rate and
+learned policy on the CPU.
 
 ## Why
 
@@ -24,20 +26,7 @@ Everything here, including backprop and Adam, is written by hand so each term of
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    subgraph Rollout
-        E[GridWorld env] -->|obs, reward, done| B[RolloutBuffer]
-        P[Policy MLP] -->|sample action, log-prob| E
-        V[Value MLP] -->|"V(s), V(s')"| B
-    end
-    B --> G["GAE<br/>advantages + returns"]
-    G --> U["Clipped surrogate update<br/>+ entropy bonus<br/>+ KL early stop"]
-    U -->|new weights| P
-    G --> VU[Value MSE update]
-    VU -->|new weights| V
-    U --> D["Diagnostics:<br/>approx KL, clip %, entropy,<br/>explained variance"]
-```
+![Proximal policy optimization in a gridworld · Architecture and data flow](docs/architecture.svg)
 
 ## Run
 
@@ -48,7 +37,7 @@ python train.py --plot          # also saves learning_curve.png
 python train.py --updates 100 --steps 4096 --seed 7
 ```
 
-Expected outcome: mean episode return climbs from around `-1` to roughly `+0.6`, greedy evaluation reaches the goal in ~95%+ of episodes (the floor is slippery, so 100% is not attainable), and the printed ASCII policy routes around the pits.
+Expected outcome: mean episode return climbs from around `-1` to roughly `+0.6`, greedy evaluation reaches the goal in ~95%+ of episodes (the slippery floor introduces randomness), and the printed ASCII policy routes around the pits.
 
 ## Reading the diagnostics
 
