@@ -9,7 +9,7 @@ learned policy on the CPU.
 PPO is the reference point for modern policy optimization: RLHF pipelines for large language models were originally built on it, and later methods (DPO, GRPO, constitutional-style reward shaping) are best understood as reactions to PPO's design. The core ideas are small enough to fit in a few hundred readable lines:
 
 - **The problem**: naive policy-gradient steps can be arbitrarily large. One bad update can wreck a policy in a way it never recovers from, because the next batch of data is collected *by the broken policy*.
-- **The fix**: keep each update inside a trust region. PPO does this cheaply with a **clipped surrogate objective** — the incentive to increase the probability ratio `pi_new/pi_old` is flattened once the ratio leaves `[1-eps, 1+eps]`, so the gradient there is zero.
+- **The fix.** PPO uses a **clipped surrogate objective** with probability ratio $`r=\pi_{\mathrm{new}}(a\mid s)/\pi_{\mathrm{old}}(a\mid s)`$. For positive advantage, the objective stops increasing above $`1+\epsilon`$. For negative advantage, it stops increasing below $`1-\epsilon`$. Only the flat branch has zero gradient with respect to $`r`$ for a nonzero advantage.
 - **Supporting cast**: an actor-critic setup, **Generalized Advantage Estimation (GAE)** to trade bias against variance, an entropy bonus for exploration, and **approx-KL early stopping** as a second safety net.
 
 Everything here, including backprop and Adam, is written by hand so each term of the loss is visible. The training log prints the diagnostics practitioners actually watch for unhealthy runs: approximate KL, clip fraction, entropy, and the critic's explained variance.
